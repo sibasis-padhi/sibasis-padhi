@@ -32,4 +32,17 @@ Explore my contribution activity across repositories and branches.
 
 [**View Interactive Contribution Dashboard →**](https://sibasis-padhi.github.io/sibasis-padhi/dashboard/)
 
-![All Years Contribution Graph](./assets/all-years-contributions.svg)
+### 2019
+![2019 Contributions](./assets/years/2019.svg)
+
+### 2020
+![2020 Contributions](./assets/years/2020.svg)
+
+### 2021
+![2021 Contributions](./assets/years/2021.svg)
+
+### 2022
+![2022 Contributions](./assets/years/2022.svg)
+
+### 2023
+![2023 Contributions](./assets/years/2023.svg)
