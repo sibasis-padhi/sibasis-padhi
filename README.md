@@ -46,3 +46,12 @@ Explore my contribution activity across repositories and branches.
 
 ### 2023
 ![2023 Contributions](./assets/years/2023.svg)
+
+### 2024
+![2024 Contributions](./assets/years/2024.svg)
+
+### 2025
+![2025 Contributions](./assets/years/2025.svg)
+
+### 2026
+![2026 Contributions](./assets/years/2026.svg)
