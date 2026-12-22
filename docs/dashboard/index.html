@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historical All-Branch GitHub Activity</title>
+<style>
+:root{color-scheme:light dark;--border:#d0d7de;--muted:#656d76;--panel:#f6f8fa}
+*{box-sizing:border-box}body{font:15px system-ui,-apple-system,Segoe UI,sans-serif;max-width:1100px;margin:36px auto;padding:0 18px}
+h1{font-size:28px;margin-bottom:4px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:24px 0}
+.card{border:1px solid var(--border);border-radius:12px;padding:16px}.number{font-size:30px;font-weight:700}
+.year{border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px 0;overflow:auto}
+.year img{max-width:100%;height:auto}.bars{display:grid;gap:12px;margin:18px 0}
+.barrow{display:grid;grid-template-columns:140px 1fr 60px;gap:10px;align-items:center}
+.track{height:12px;background:var(--panel);border-radius:20px;overflow:hidden}.fill{height:100%;background:#2da44e;border-radius:20px}
+.note{background:var(--panel);border-radius:10px;padding:14px;margin-top:22px;font-size:13px}
+@media(max-width:520px){.barrow{grid-template-columns:100px 1fr 45px;font-size:13px}}
+</style></head><body>
+<h1 id="title">Historical all-branch activity</h1>
+<p class="muted">Year-by-year commit history across all scanned branches and accessible repositories.</p>
+<div class="grid">
+<div class="card"><div class="muted">Unique commits · all time</div><div class="number" id="total">—</div></div>
+<div class="card"><div class="muted">Repositories scanned</div><div class="number" id="repos">—</div></div>
+<div class="card"><div class="muted">Branches scanned</div><div class="number" id="branches">—</div></div>
+<div class="card"><div class="muted">Active days · all time</div><div class="number" id="days">—</div></div>
+</div>
+<h2>Contribution graph by year</h2><div id="years"></div>
+<h2>Branch category breakdown</h2><div id="bars" class="bars"></div><p class="muted" id="updated"></p>
+<div class="note"><strong>Privacy:</strong> Repository names, exact branch names, commit messages and source code are not displayed. Aggregate counts include private repositories. Branch category counts can overlap when a commit is reachable from multiple branches; the all-time unique commit total deduplicates by repository and SHA.</div>
+<script>
+(async()=>{
+ const response=await fetch('./stats.json',{cache:'no-store'});
+ if(!response.ok)throw Error('Could not load stats.json');
+ const s=await response.json();
+ document.title=s.username+' · Historical GitHub Activity';
+ document.getElementById('title').textContent=s.username+"'s historical all-branch activity";
+ for(const [id,value] of Object.entries({
+  total:s.total_unique_commits,repos:s.repositories_scanned,
+  branches:s.branches_scanned,days:s.active_days_all_time
+ }))document.getElementById(id).textContent=value.toLocaleString();
+ document.getElementById('updated').textContent='Last updated: '+new Date(s.generated_at).toLocaleString();
+ const years=[...(s.years||[])].sort((a,b)=>Number(b)-Number(a));
+ document.getElementById('years').innerHTML=years.map(year=>
+  '<section class="year"><h3>'+year+' · '+(s.yearly_totals[year]||0).toLocaleString()+
+  ' commits</h3><img loading="lazy" alt="Contribution graph for '+year+
+  '" src="./assets/years/'+year+'.svg"></section>'
+ ).join('')||'<p>No matching commit history was found.</p>';
+ const rows=Object.entries(s.branch_categories||{}).sort((a,b)=>b[1]-a[1]);
+ const max=Math.max(1,...rows.map(x=>x[1]));
+ document.getElementById('bars').innerHTML=rows.map(([name,count])=>
+  '<div class="barrow"><span>'+name+'</span><div class="track"><div class="fill" style="width:'+
+  (count/max*100)+'%"></div></div><strong>'+count.toLocaleString()+'</strong></div>'
+ ).join('')||'<p>No branch categories.</p>';
+})().catch(error=>document.body.insertAdjacentHTML('beforeend',
+ '<p class="note">'+error.message+'</p>'));
+</script></body></html>
