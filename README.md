@@ -26,3 +26,10 @@ Expertise
 <img align="left" alt="aws" src="https://img.shields.io/badge/Amazon%20AWS-%23232F3E?logo=amazon-aws&logoColor=white&style=for-the-badge"/>
 <br>
 <br>
+## 📊 Historical GitHub Contributions
+
+Explore my contribution activity across repositories and branches.
+
+[**View Interactive Contribution Dashboard →**](https://sibasis-padhi.github.io/sibasis-padhi/dashboard/)
+
+![All Years Contribution Graph](./assets/all-years-contributions.svg)
