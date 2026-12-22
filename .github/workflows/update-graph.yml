@@ -1,1 +1,51 @@
 
+name: Update historical all-branch contribution graphs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: historical-all-branch-graph
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Scan all accessible repositories and branches
+        env:
+          GH_USER: sibasis-padhi
+          PROFILE_REPO: sibasis-padhi/sibasis-padhi
+          ALL_REPOS_TOKEN: ${{ secrets.ALL_REPOS_TOKEN }}
+          OUTPUT_DIR: .
+        run: python scripts/collect.py
+      - name: Publish dashboard data
+        run: |
+          mkdir -p docs/dashboard/assets/years
+          cp stats.json docs/dashboard/stats.json
+          cp assets/all-years-contributions.svg docs/dashboard/assets/all-years-contributions.svg
+          cp assets/years/*.svg docs/dashboard/assets/years/
+      - name: Commit generated graphs and dashboard data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json assets/ docs/dashboard/
+          if ! git diff --cached --quiet; then
+            git commit -m "Update historical all-branch contribution graphs"
+            git push
+          else
+            echo "No generated changes."
+          fi
